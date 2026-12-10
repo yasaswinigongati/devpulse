@@ -1,0 +1,127 @@
+@let current = state();
+
+<a class="back" [routerLink]="['/user', username()]">← Back to {{ username() }}</a>
+
+@if (current.status === 'loading') {
+  <div class="stack" role="status">
+    <span class="visually-hidden">Loading repository…</span>
+    <div class="card">
+      <app-skeleton width="45%" height="2rem" />
+      <app-skeleton width="80%" />
+    </div>
+    <div class="card"><app-skeleton height="12rem" radius="12px" /></div>
+  </div>
+} @else if (current.status === 'error') {
+  <app-error-state
+    [error]="current.error"
+    [message]="current.error.kind === 'not-found' ? 'That repository does not exist or is private.' : null"
+    (retry)="retry()"
+  />
+} @else {
+  <div class="stack">
+    <header class="card head">
+      <div class="title">
+        <h1>{{ current.data.repo.name }}</h1>
+        @if (current.data.repo.archived) {
+          <span class="tag">Archived</span>
+        }
+        @if (current.data.repo.fork) {
+          <span class="tag">Fork</span>
+        }
+      </div>
+
+      <p class="desc">{{ current.data.repo.description || 'No description provided.' }}</p>
+
+      @if (current.data.repo.topics?.length) {
+        <p class="topics">
+          @for (topic of current.data.repo.topics ?? []; track topic) {
+            <span class="chip">{{ topic }}</span>
+          }
+        </p>
+      }
+
+      <div class="links">
+        <a class="btn btn-primary" [href]="current.data.repo.html_url" target="_blank" rel="noopener">
+          View on GitHub
+        </a>
+        @if (current.data.repo.homepage) {
+          <a class="btn" [href]="current.data.repo.homepage" target="_blank" rel="noopener">
+            Website
+          </a>
+        }
+      </div>
+    </header>
+
+    <dl class="stats">
+      <div class="card stat">
+        <dt>Stars</dt>
+        <dd>{{ current.data.repo.stargazers_count | number }}</dd>
+      </div>
+      <div class="card stat">
+        <dt>Forks</dt>
+        <dd>{{ current.data.repo.forks_count | number }}</dd>
+      </div>
+      <div class="card stat">
+        <dt>Watchers</dt>
+        <dd>{{ current.data.repo.watchers_count | number }}</dd>
+      </div>
+      <div class="card stat">
+        <dt>Open issues</dt>
+        <dd>{{ current.data.repo.open_issues_count | number }}</dd>
+      </div>
+    </dl>
+
+    <section class="card" aria-labelledby="lang-heading">
+      <h2 id="lang-heading">Languages</h2>
+      @if (shares().length > 0) {
+        <div class="lang-bar" role="img" aria-label="Language breakdown bar">
+          @for (share of shares(); track share.language) {
+            <span [style.width.%]="share.percent" [style.background]="share.color"></span>
+          }
+        </div>
+        <ul class="legend">
+          @for (share of shares(); track share.language) {
+            <li>
+              <span class="lang-dot" [style.background]="share.color"></span>
+              {{ share.language }}
+              <span class="muted">{{ share.percent }}%</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No language data for this repository.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <dl class="facts">
+        <div>
+          <dt>Created</dt>
+          <dd>{{ current.data.repo.created_at | date: 'mediumDate' }}</dd>
+        </div>
+        <div>
+          <dt>Last push</dt>
+          <dd>{{ current.data.repo.pushed_at | timeAgo }}</dd>
+        </div>
+        <div>
+          <dt>Default branch</dt>
+          <dd>{{ current.data.repo.default_branch }}</dd>
+        </div>
+        <div>
+          <dt>License</dt>
+          <dd>{{ current.data.repo.license?.name || 'None specified' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="readme-heading">
+      <h2 id="readme-heading">README preview</h2>
+      @if (readmePreview(); as text) {
+        <pre class="readme">{{ text }}</pre>
+      } @else {
+        <p class="muted">This repository has no README.</p>
+      }
+    </section>
+  </div>
+}

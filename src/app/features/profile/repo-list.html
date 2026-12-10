@@ -1,0 +1,122 @@
+<section aria-labelledby="repos-heading">
+  <h2 id="repos-heading">Repositories</h2>
+
+  <div class="controls">
+    <div class="control grow">
+      <label for="repo-search">Search</label>
+      <input
+        #q
+        id="repo-search"
+        class="field"
+        type="search"
+        placeholder="Name, description or topic"
+        [value]="search()"
+        (input)="onSearch(q.value)"
+      />
+    </div>
+
+    <div class="control">
+      <label for="repo-language">Language</label>
+      <select #lang id="repo-language" class="field" (change)="onLanguage(lang.value)">
+        <option value="" [selected]="language() === ''">All languages</option>
+        @for (item of languages(); track item) {
+          <option [value]="item" [selected]="language() === item">{{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="repo-sort">Sort by</label>
+      <select #sorter id="repo-sort" class="field" (change)="onSort(sorter.value)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value" [selected]="sort() === option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <label class="forks">
+      <input
+        #forks
+        type="checkbox"
+        [checked]="includeForks()"
+        (change)="onForks(forks.checked)"
+      />
+      Include forks
+    </label>
+  </div>
+
+  <p class="summary muted" aria-live="polite">
+    Showing {{ pageData().items.length }} of {{ pageData().total }} repositories
+  </p>
+
+  @if (pageData().items.length > 0) {
+    <ul class="grid">
+      @for (repo of pageData().items; track repo.id) {
+        <li class="card repo">
+          <div class="head">
+            <a class="name" [routerLink]="['/user', owner(), 'repo', repo.name]">{{ repo.name }}</a>
+            @if (repo.fork) {
+              <span class="tag">Fork</span>
+            }
+            @if (repo.archived) {
+              <span class="tag">Archived</span>
+            }
+          </div>
+
+          <p class="desc muted">{{ repo.description || 'No description provided.' }}</p>
+
+          @if (repo.topics?.length) {
+            <p class="topics">
+              @for (topic of repo.topics?.slice(0, 3) ?? []; track topic) {
+                <span class="chip">{{ topic }}</span>
+              }
+            </p>
+          }
+
+          <ul class="meta muted">
+            @if (repo.language) {
+              <li>
+                <span class="lang-dot" [style.background]="languageColor(repo.language)"></span>
+                {{ repo.language }}
+              </li>
+            }
+            <li title="Stars">★ {{ repo.stargazers_count | compact }}</li>
+            <li title="Forks">⑂ {{ repo.forks_count | compact }}</li>
+            <li>Updated {{ repo.updated_at | timeAgo }}</li>
+          </ul>
+        </li>
+      }
+    </ul>
+
+    @if (pageData().totalPages > 1) {
+      <nav class="pager" aria-label="Repository pages">
+        <button
+          type="button"
+          class="btn"
+          [disabled]="pageData().page === 1"
+          (click)="goTo(pageData().page - 1)"
+        >
+          Previous
+        </button>
+        <span class="muted">Page {{ pageData().page }} of {{ pageData().totalPages }}</span>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="pageData().page === pageData().totalPages"
+          (click)="goTo(pageData().page + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  } @else {
+    <div class="card empty">
+      <p>No repositories match your filters.</p>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn" (click)="reset()">Clear filters</button>
+      }
+    </div>
+  }
+</section>

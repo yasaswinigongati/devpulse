@@ -1,0 +1,68 @@
+<article class="card profile">
+  <img
+    class="avatar"
+    [src]="user().avatar_url"
+    [alt]="'Avatar of ' + user().login"
+    width="112"
+    height="112"
+  />
+
+  <div class="info">
+    <div class="title-row">
+      <div>
+        <h1>{{ user().name || user().login }}</h1>
+        <a class="login" [href]="user().html_url" target="_blank" rel="noopener">
+          &#64;{{ user().login }}
+        </a>
+      </div>
+
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="isFavorite()"
+        [attr.aria-pressed]="isFavorite()"
+        (click)="toggleFavorite()"
+      >
+        {{ isFavorite() ? '★ Saved' : '☆ Save developer' }}
+      </button>
+    </div>
+
+    @if (user().bio) {
+      <p class="bio">{{ user().bio }}</p>
+    }
+
+    <ul class="meta muted">
+      @if (user().location) {
+        <li>{{ user().location }}</li>
+      }
+      @if (user().company) {
+        <li>{{ user().company }}</li>
+      }
+      @if (blogUrl(); as url) {
+        <li>
+          <a [href]="url" target="_blank" rel="noopener">{{ user().blog }}</a>
+        </li>
+      }
+      <li>Joined {{ user().created_at | date: 'MMM y' }}</li>
+    </ul>
+  </div>
+
+  <dl class="stats">
+    <div class="stat" [title]="user().followers | number">
+      <dt>Followers</dt>
+      <dd>{{ user().followers | compact }}</dd>
+    </div>
+    <div class="stat" [title]="user().following | number">
+      <dt>Following</dt>
+      <dd>{{ user().following | compact }}</dd>
+    </div>
+    <div class="stat" [title]="user().public_repos | number">
+      <dt>Repositories</dt>
+      <dd>{{ user().public_repos | compact }}</dd>
+    </div>
+    <div class="stat" [title]="totalStars() | number">
+      <dt>Stars earned</dt>
+      <dd>{{ totalStars() | compact }}</dd>
+    </div>
+  </dl>
+</article>

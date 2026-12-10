@@ -1,0 +1,47 @@
+.stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+.sub {
+  margin-bottom: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.empty,
+.empty-card {
+  padding-block: 2rem;
+  text-align: center;
+}
+
+.note {
+  font-size: 0.9rem;
+}
+
+.sk-profile {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.sk-lines {
+  display: grid;
+  flex: 1;
+  gap: 0.7rem;
+}
+
+.sk-repos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}

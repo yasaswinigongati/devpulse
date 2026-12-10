@@ -1,0 +1,73 @@
+@let current = state();
+
+@if (current.status === 'loading') {
+  <div class="stack" role="status">
+    <span class="visually-hidden">Loading profile…</span>
+    <div class="card sk-profile">
+      <app-skeleton width="112px" height="112px" radius="50%" />
+      <div class="sk-lines">
+        <app-skeleton width="40%" height="1.6rem" />
+        <app-skeleton width="25%" />
+        <app-skeleton width="70%" />
+      </div>
+    </div>
+    <div class="charts">
+      <div class="card"><app-skeleton height="270px" radius="12px" /></div>
+      <div class="card"><app-skeleton height="270px" radius="12px" /></div>
+    </div>
+    <div class="sk-repos">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="card"><app-skeleton height="7rem" radius="12px" /></div>
+      }
+    </div>
+  </div>
+} @else if (current.status === 'error') {
+  <app-error-state
+    [error]="current.error"
+    [message]="current.error.kind === 'not-found' ? 'There is no GitHub user named “' + username() + '”.' : null"
+    (retry)="retry()"
+  />
+} @else {
+  @if (summary(); as stats) {
+    <div class="stack">
+      <app-profile-card [user]="current.data.user" [totalStars]="stats.totalStars" />
+
+      @if (current.data.user.public_repos > current.data.repos.length) {
+        <p class="note muted">
+          Showing the {{ current.data.repos.length }} most recently updated of
+          {{ current.data.user.public_repos }} public repositories.
+        </p>
+      }
+
+      @if (current.data.repos.length > 0) {
+        <div class="charts">
+          <section class="card" aria-labelledby="lang-heading">
+            <h2 id="lang-heading">Languages</h2>
+            <p class="muted sub">Repositories per language</p>
+            @if (stats.languages.length > 0) {
+              <app-language-chart [languages]="stats.languages" />
+            } @else {
+              <p class="muted empty">No language data available.</p>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="stars-heading">
+            <h2 id="stars-heading">Top repositories</h2>
+            <p class="muted sub">Stars per repository</p>
+            @if (stats.topRepos.length > 0) {
+              <app-stars-chart [repos]="stats.topRepos" />
+            } @else {
+              <p class="muted empty">No starred repositories yet.</p>
+            }
+          </section>
+        </div>
+
+        <app-repo-list [repos]="current.data.repos" [owner]="current.data.user.login" />
+      } @else {
+        <div class="card empty-card">
+          <p>{{ current.data.user.login }} has no public repositories yet.</p>
+        </div>
+      }
+    </div>
+  }
+}

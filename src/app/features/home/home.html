@@ -1,0 +1,79 @@
+<section class="hero">
+  <p class="eyebrow">GitHub developer dashboard</p>
+  <h1>See any developer's <span class="gradient">GitHub story</span> at a glance</h1>
+  <p class="lead">
+    Repositories, languages, stars and activity for any public GitHub profile. No sign-in needed.
+  </p>
+
+  <form class="search" (submit)="onSubmit($event)" novalidate>
+    <label for="username" class="visually-hidden">GitHub username</label>
+    <div class="row">
+      <input
+        id="username"
+        class="field"
+        type="text"
+        [formControl]="username"
+        placeholder="Enter a GitHub username, e.g. torvalds"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        [attr.aria-invalid]="errorMessage() ? 'true' : null"
+        aria-describedby="username-error"
+      />
+      <button class="btn btn-primary" type="submit">Explore</button>
+    </div>
+
+    <p id="username-error" class="error" aria-live="polite">{{ errorMessage() }}</p>
+
+    @if (suggestions().length > 0) {
+      <ul class="suggestions" aria-label="Matching GitHub users">
+        @for (user of suggestions(); track user.id) {
+          <li>
+            <a [routerLink]="['/user', user.login]">
+              <img [src]="user.avatar_url" alt="" width="32" height="32" loading="lazy" />
+              <span>{{ user.login }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </form>
+
+  <p class="examples">
+    <span class="muted">Try:</span>
+    @for (name of examples; track name) {
+      <a class="chip" [routerLink]="['/user', name]">{{ name }}</a>
+    }
+  </p>
+</section>
+
+@if (favorites.items().length > 0) {
+  <section class="saved" aria-labelledby="saved-heading">
+    <div class="saved-head">
+      <h2 id="saved-heading">Saved developers</h2>
+      <a class="btn" routerLink="/compare">Compare them</a>
+    </div>
+
+    <ul class="saved-grid">
+      @for (user of favorites.items(); track user.login) {
+        <li class="card saved-item">
+          <a class="who" [routerLink]="['/user', user.login]">
+            <img [src]="user.avatarUrl" alt="" width="44" height="44" loading="lazy" />
+            <span>
+              <strong>{{ user.name || user.login }}</strong>
+              <span class="muted">&#64;{{ user.login }}</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="remove"
+            [attr.aria-label]="'Remove ' + user.login + ' from saved developers'"
+            (click)="favorites.remove(user.login)"
+          >
+            &times;
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

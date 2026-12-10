@@ -1,0 +1,73 @@
+<h1>Compare developers</h1>
+<p class="muted intro">Developers you save from their profile page show up here side by side.</p>
+
+@let current = state();
+
+@if (current.status === 'loading') {
+  <div class="card" role="status">
+    <span class="visually-hidden">Loading saved developers…</span>
+    <app-skeleton height="12rem" radius="12px" />
+  </div>
+} @else if (current.status === 'error') {
+  <app-error-state [error]="current.error" />
+} @else if (current.data.length === 0) {
+  <div class="card empty">
+    <p>You haven't saved anyone yet.</p>
+    <p class="muted">Open any profile and press “Save developer”.</p>
+    <a class="btn btn-primary" routerLink="/">Find a developer</a>
+  </div>
+} @else {
+  <div class="card table-wrap">
+    <table>
+      <caption class="visually-hidden">
+        Comparison of saved GitHub developers
+      </caption>
+      <thead>
+        <tr>
+          <td></td>
+          @for (user of current.data; track user.login) {
+            <th scope="col">
+              <a class="person" [routerLink]="['/user', user.login]">
+                <img [src]="user.avatar_url" alt="" width="56" height="56" />
+                <strong>{{ user.name || user.login }}</strong>
+                <span class="muted">&#64;{{ user.login }}</span>
+              </a>
+              <button
+                type="button"
+                class="btn remove"
+                [attr.aria-label]="'Remove ' + user.login + ' from comparison'"
+                (click)="favorites.remove(user.login)"
+              >
+                Remove
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (metric of metrics; track metric.label) {
+          <tr>
+            <th scope="row">{{ metric.label }}</th>
+            @for (user of current.data; track user.login) {
+              <td [class.best]="isBest(metric, user, current.data)">
+                {{ metric.value(user) | number }}
+              </td>
+            }
+          </tr>
+        }
+        <tr>
+          <th scope="row">Joined GitHub</th>
+          @for (user of current.data; track user.login) {
+            <td>{{ user.created_at | date: 'MMM y' }}</td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Location</th>
+          @for (user of current.data; track user.login) {
+            <td>{{ user.location || '—' }}</td>
+          }
+        </tr>
+      </tbody>
+    </table>
+  </div>
+}

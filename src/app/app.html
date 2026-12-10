@@ -1,0 +1,46 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" routerLink="/" aria-label="DevPulse home">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="currentColor" />
+        <path
+          d="M8 34h12l6-16 10 30 8-22 4 8h8"
+          fill="none"
+          stroke="var(--accent-contrast)"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>DevPulse</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Search</a>
+      <a routerLink="/compare" routerLinkActive="active">
+        Compare
+        @if (favorites.count() > 0) {
+          <span class="badge" aria-label="{{ favorites.count() }} saved developers">{{
+            favorites.count()
+          }}</span>
+        }
+      </a>
+      <app-theme-toggle />
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container page" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      Built with Angular, TypeScript and Chart.js. Data from the
+      <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST API</a>.
+    </p>
+  </div>
+</footer>
