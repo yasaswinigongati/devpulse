@@ -4,7 +4,7 @@ A GitHub developer dashboard. Enter any username to explore their profile, repos
 
 Live demo: https://yasaswinigongati.github.io/devpulse/
 
-Features
+### Features:
 Username search with validation and debounced autocomplete
 Profile stats and charts (languages, top repositories by stars)
 Repository explorer: search, filter by language, sort, paginate
