@@ -16,4 +16,8 @@ Loading skeletons and clear errors for not found, offline and GitHub rate limits
 
 Commands to run: 
 npm install
-npm start        # http://localhost:4200
+npm start       
+
+# http://localhost:4200
+
+<img width="1390" height="994" alt="image" src="https://github.com/user-attachments/assets/7e02f668-e575-4202-8aa0-d0ba8ef2dd1d" />
